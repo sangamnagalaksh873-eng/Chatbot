@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | NEXORA AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ---------- Theme colours (edit here to re-theme) ---------- */
+  :root {
+    --navy-900: #071330;
+    --navy-800: #0b1f4b;
+    --navy-700: #12306b;
+    --blue-600: #1d4ed8;
+    --sky-500:  #0ea5e9;
+    --sky-400:  #38bdf8;
+    --sky-300:  #7dd3fc;
+    --sky-100:  #e0f2fe;
+    --bg:       #f2f6fc;
+    --surface:  #ffffff;
+    --ink:      #0f1c3a;
+    --muted:    #5b6b8c;
+    --line:     #d9e4f5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { text-decoration: none; color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--sky-300); outline-offset: 2px; }
+
+  .app { display: grid; grid-template-columns: 270px 1fr; min-height: 100dvh; }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    position: sticky; top: 0; height: 100dvh;
+    background: linear-gradient(180deg, var(--navy-800), var(--navy-900));
+    color: #dbeafe;
+    display: flex; flex-direction: column;
+    padding: 22px 16px 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; }
+  .brand svg { width: 40px; height: 40px; flex: none; }
+  .brand b { font-size: 1.15rem; font-weight: 800; color: #fff; letter-spacing: 0.02em; }
+
+  /* the New chat button: bright and always visible */
+  .new-chat {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--sky-400), var(--sky-500));
+    color: var(--navy-900);
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .new-chat:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(14, 165, 233, 0.45); }
+  .new-chat svg { width: 18px; height: 18px; }
+
+  .nav-label { margin: 24px 10px 8px; font-size: 0.78rem; font-weight: 600; color: #8fa8d6; }
+  .nav { display: grid; gap: 4px; }
+  .nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border-left: 3px solid transparent;
+    color: #c7d7f5; font-weight: 500;
+  }
+  .nav a svg { width: 18px; height: 18px; flex: none; }
+  .nav a:hover { background: rgba(125, 211, 252, 0.09); color: #fff; }
+  .nav a.active { background: rgba(56, 189, 248, 0.16); border-left-color: var(--sky-400); color: #fff; font-weight: 600; }
+
+  .user-card {
+    margin-top: auto;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(125, 211, 252, 0.14);
+  }
+  .user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, var(--sky-300), var(--blue-600));
+    color: #fff; font-weight: 800;
+    display: grid; place-items: center;
+  }
+  .user-row b { display: block; color: #fff; font-size: 0.92rem; }
+  .user-row small { color: #8fa8d6; font-size: 0.78rem; }
+  .logout-btn {
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    background: rgba(56, 189, 248, 0.1);
+    color: #bfe6ff;
+    font: inherit; font-weight: 600; font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .logout-btn:hover { background: rgba(248, 113, 113, 0.18); color: #fecaca; border-color: rgba(248, 113, 113, 0.4); }
+
+  /* ============ MAIN ============ */
+  .main { padding: 34px 40px 48px; min-width: 0; }
+  .page-head h1 { font-size: 1.8rem; font-weight: 800; color: var(--navy-800); }
+  .page-head p { color: var(--muted); margin-top: 4px; }
+
+  .hero {
+    margin-top: 24px;
+    padding: 34px 36px;
+    border-radius: 22px;
+    background:
+      radial-gradient(30rem 16rem at 100% 0%, rgba(56, 189, 248, 0.35), transparent 60%),
+      linear-gradient(135deg, var(--navy-700), var(--navy-900));
+    color: #dbeafe;
+    box-shadow: 0 18px 40px rgba(11, 31, 75, 0.22);
+  }
+  .hero h2 { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 10px; }
+  .hero p { max-width: 560px; line-height: 1.65; color: #b6cdf2; margin-bottom: 22px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: transform 0.12s, background 0.12s;
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn-primary { background: linear-gradient(135deg, var(--sky-400), var(--sky-500)); color: var(--navy-900); box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4); }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-ghost { border: 1.5px solid rgba(125, 211, 252, 0.5); color: #e0f2fe; }
+  .btn-ghost:hover { background: rgba(125, 211, 252, 0.14); }
+
+  .section-title { margin: 34px 0 14px; font-size: 1.15rem; font-weight: 800; color: var(--navy-800); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 1px 2px rgba(11, 31, 75, 0.05), 0 6px 16px rgba(11, 31, 75, 0.05);
+    display: flex; flex-direction: column;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--sky-400); transform: translateY(-2px); }
+  .card .icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--sky-100); color: var(--blue-600);
+    display: grid; place-items: center; margin-bottom: 14px;
+  }
+  .card .icon svg { width: 22px; height: 22px; }
+  .card h3 { font-size: 1.05rem; font-weight: 700; color: var(--navy-800); margin-bottom: 6px; }
+  .card p { color: var(--muted); line-height: 1.55; font-size: 0.92rem; margin-bottom: 16px; }
+  .card .stat { font-size: 1.6rem; font-weight: 800; color: var(--blue-600); margin-bottom: 4px; }
+  .card .link {
+    margin-top: auto;
+    color: var(--blue-600); font-weight: 700; font-size: 0.9rem;
+  }
+  .card .link:hover { color: var(--navy-700); text-decoration: underline; }
+
+  @media (max-width: 960px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; padding: 16px; }
+    .brand { padding-bottom: 14px; }
+    .nav-label { display: none; }
+    .nav { grid-template-columns: 1fr 1fr; margin-top: 12px; }
+    .user-card { margin-top: 14px; }
+    .main { padding: 22px 16px 36px; }
+    .hero { padding: 26px 22px; }
+    .hero h2 { font-size: 1.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR (only one on this page) ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/>
+          </linearGradient>
+        </defs>
+        <line x1="24" y1="4" x2="24" y2="11" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="24" cy="4.5" r="3" fill="#7dd3fc"/>
+        <rect x="7" y="11" width="34" height="30" rx="12" fill="url(#lg)"/>
+        <rect x="11" y="16" width="26" height="20" rx="8" fill="#071330"/>
+        <circle cx="18.5" cy="25" r="3.2" fill="#7dd3fc"/>
+        <circle cx="29.5" cy="25" r="3.2" fill="#7dd3fc"/>
+        <path d="M20 31.5c2.4 2 5.6 2 8 0" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <b>NEXORA AI</b>
+    </div>
+
+    <a class="new-chat" href="/#new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New chat
+    </a>
+
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main">
+      <a class="active" href="/dashboard/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </a>
+      <a href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+        AI Chat
+      </a>
+    </nav>
+
+    <div class="user-card">
+      <div class="user-row">
+        <div class="avatar" id="userInitial">U</div>
+        <div>
+          <b>{{ request.user.first_name|default:request.user.username }}</b>
+          <small>Signed in</small>
+        </div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Log out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="main">
+    <div class="page-head">
+      <h1>Dashboard</h1>
+      <p>Your personal AI workspace</p>
+    </div>
+
+    <section class="hero">
+      <h2>Hello, {{ request.user.first_name|default:request.user.username }}!</h2>
+      <p>Welcome to NEXORA AI. Your intelligent assistant is ready to help you write, learn new skills, solve problems and get more done.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/#new">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Start a new chat
+        </a>
+        <a class="btn btn-ghost" href="/">Continue your last chat</a>
+      </div>
+    </section>
+
+    <h2 class="section-title">Your workspace</h2>
+    <section class="cards">
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg></div>
+        <h3>AI Assistant</h3>
+        <p>Ask questions, draft emails, plan your week or brainstorm project ideas.</p>
+        <a class="link" href="/#new">Open a new chat</a>
+      </article>
+
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Conversation history</h3>
+        <div class="stat" id="chatCount">0</div>
+        <p id="chatNote">Saved chats on this device.</p>
+        <a class="link" href="/">View your chats</a>
+      </article>
+
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+        <h3>Your account</h3>
+        <p>Signed in as <b>{{ request.user.username }}</b>{% if request.user.email %}<br>{{ request.user.email }}{% endif %}</p>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script>
+  const USERNAME = "{{ request.user.username|escapejs }}";
+  document.getElementById('userInitial').textContent = (USERNAME.charAt(0) || 'U').toUpperCase();
+
+  // Show how many chats are saved in this browser (same storage the chat page uses)
+  try {
+    const chats = JSON.parse(localStorage.getItem('nova_chats_' + USERNAME)) || [];
+    const used = chats.filter(function (c) { return c.messages && c.messages.length; });
+    document.getElementById('chatCount').textContent = used.length;
+    if (used.length) {
+      document.getElementById('chatNote').textContent = 'Latest: ' + used[0].title;
+    }
+  } catch (e) {}
+</script>
+</body>
+</html>
