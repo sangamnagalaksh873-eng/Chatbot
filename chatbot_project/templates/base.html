@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}NEXORA AI{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #202124;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #171923;
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .new-chat {
+            display: block;
+            padding: 12px;
+            background: #34384a;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar h4 {
+            color: #a0a4b8;
+            margin-bottom: 15px;
+        }
+
+        .sidebar p {
+            color: #d1d5e0;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .chat-input {
+            max-width: 650px;
+            margin: auto;
+            padding: 18px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            color: #888;
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 150px;
+                padding: 15px 10px;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="logo">NEXORA AI</div>
+
+            <a href="{% url 'dashboard' %}" class="new-chat">
+                + New Chat
+            </a>
+
+            <h4>Workspace</h4>
+            <p>Chat History</p>
+            <p>Settings</p>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <h3>{% block page_heading %}NEXORA AI{% endblock %}</h3>
+
+                {% if user.is_authenticated %}
+                    <span>{{ user.first_name|default:user.username }}</span>
+                {% endif %}
+            </header>
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
